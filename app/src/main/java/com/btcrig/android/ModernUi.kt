@@ -981,7 +981,7 @@ private fun ColumnScope.RankPage(
     selected?.let { row ->
         AlertDialog(
             onDismissRequest = { selected = null },
-            title = { Text(if (row.personal) stringResource(R.string.rank_personal_name, row.name) else row.name, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
+            title = { Text(row.name, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
             text = {
                 Text(
                     row.detail,
@@ -1077,14 +1077,12 @@ private fun RankLine(row: RankUiRow, onClick: () -> Unit = {}) {
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val label = if (row.personal) stringResource(R.string.rank_personal_name, row.name) else row.name
         Text(
-            if (row.personal) "#${row.rank} $label" else "${rankPrefix(row.rank)} $label",
+            if (row.personal) "#${row.rank} ${row.name}" else "${rankPrefix(row.rank)} ${row.name}",
             modifier = Modifier.weight(1f).padding(end = 10.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            color = if (row.personal) Accent else MaterialTheme.colorScheme.secondary,
-            fontWeight = if (row.personal) FontWeight.Bold else FontWeight.Normal,
+            color = MaterialTheme.colorScheme.secondary,
             fontSize = 13.sp,
         )
         Text(

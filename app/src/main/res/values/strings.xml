@@ -102,8 +102,7 @@
 	<string name="rank_detail_proofs">Verified proofs</string>
 	<string name="rank_detail_duration">Test duration</string>
 	<string name="rank_detail_variation">Score range</string>
-    <string name="rank_official_board">Official models · Latest valid result for this device</string>
-    <string name="rank_personal_name">You · %1$s</string>
+    <string name="rank_official_board">Official model rankings</string>
     <string name="rank_detail_backend">Scoring backend</string>
     <string name="rank_no_proof">No proof recorded</string>
     <string name="seconds_value">%1$d s</string>

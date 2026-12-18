@@ -81,7 +81,7 @@
     <string name="benchmark_uploaded_score">已上传成绩：%1$s</string>
     <string name="leaderboard">排行榜</string>
     <string name="leaderboard_loading">加载中...</string>
-    <string name="leaderboard_empty">暂无数据，运行 Benchmark 后可上传本机结果。</string>
+    <string name="leaderboard_empty">暂无数据，可在信息页上传成绩。</string>
     <string name="leaderboard_uploaded">排行榜：已上传</string>
     <string name="leaderboard_rejected">排行榜：已拒绝（%1$s）</string>
     <string name="leaderboard_upload_failed">排行榜上传失败：%1$s</string>
@@ -102,8 +102,7 @@
 	<string name="rank_detail_proofs">有效证明</string>
 	<string name="rank_detail_duration">测试时长</string>
 	<string name="rank_detail_variation">成绩波动范围</string>
-    <string name="rank_official_board">官方型号榜 · 本机按最近有效成绩插入</string>
-    <string name="rank_personal_name">本机 · %1$s</string>
+    <string name="rank_official_board">官方型号榜</string>
     <string name="rank_detail_backend">计分后端</string>
     <string name="rank_no_proof">无证明记录</string>
     <string name="seconds_value">%1$d 秒</string>

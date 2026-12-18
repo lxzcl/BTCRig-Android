@@ -30,7 +30,7 @@
     <string name="recent_error">Recent error</string>
     <string name="no_recent_errors">No recent errors</string>
     <string name="settings_title">Settings</string>
-    <string name="xmrig_compatibility">MoneroOcean XMRig 6.26.0 · CPU multi-algorithm · Android 7.0+ / arm64-v8a · TCP/TLS pools</string>
+    <string name="xmrig_compatibility">MoneroOcean XMRig 6.27.0-mo1 · CPU multi-algorithm · Android 7.0+ / arm64-v8a · TCP/TLS pools</string>
     <string name="xmrig_algo_label">Algorithm</string>
     <string name="xmrig_algo_auto">Auto (pool)</string>
     <string name="xmrig_algo_helper">Auto lets MoneroOcean / C3Pool pick the algorithm. Other pools are not guaranteed to be compatible.</string>

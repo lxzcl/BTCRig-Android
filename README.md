@@ -19,7 +19,7 @@ BTCRig Android runs on Android 5.0+ devices with arm64-v8a or armeabi-v7a and sh
 | Engine | Algorithms | Backends | Pools |
 | --- | --- | --- | --- |
 | BTCRig | SHA256d | CPU, OpenCL GPU, CPU + GPU | stratum+tcp, stratum+tls, certificate compatibility mode |
-| XMRig (optional) | MoneroOcean XMRig 6.26.0 multi-algorithm | CPU only | stratum+tcp, stratum+tls |
+| XMRig (optional) | MoneroOcean XMRig 6.27.0-mo1 multi-algorithm | CPU only | stratum+tcp, stratum+tls |
 | XMRig + GPU companion | XMRig on CPU, SHA256d on OpenCL GPU | CPU + GPU | Two pools, one per engine |
 
 ## Features

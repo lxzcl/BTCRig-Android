@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 
 final class XmrigRunner {
     interface Progress { void accept(String algorithm); }
-    private static final String BUILD_ID = "moneroocean-6.26.0-mo5";
+    private static final String BUILD_ID = "moneroocean-6.27.0-mo1";
     private static final String[] BENCHMARK_ALGOS = {
             "cn/r", "cn-lite/1", "cn-pico", "cn/ccx", "cn/gpu", "argon2/chukwav2",
             "ghostrider", "flex", "cn-heavy/xhv", "rx/0", "rx/graft", "rx/arq", "panthera"

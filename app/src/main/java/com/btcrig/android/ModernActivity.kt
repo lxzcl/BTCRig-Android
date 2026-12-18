@@ -787,7 +787,7 @@ class ModernActivity : ComponentActivity() {
                 title = rankModeLabel(apiMode),
                 message = if (entries.isEmpty()) getString(R.string.leaderboard_empty) else "",
                 rows = entries,
-                me = if (personal) null else body.optJSONObject("me")?.let { rankRow(it, apiMode, 0) },
+                modelRank = body.optJSONObject("me")?.let { rankRow(it, apiMode, 0) },
                 personalRanking = personal,
             )
         } finally {

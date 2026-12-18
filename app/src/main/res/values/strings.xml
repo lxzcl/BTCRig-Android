@@ -92,6 +92,7 @@
     <string name="rank_cpu_gpu">CPU+GPU</string>
     <string name="rank_general">all</string>
     <string name="my_rank">Model rank</string>
+    <string name="personal_rank">My rank</string>
     <string name="rank_detail_line">%1$s: %2$s</string>
     <string name="rank_detail_rank">Rank</string>
     <string name="rank_detail_score">Score</string>

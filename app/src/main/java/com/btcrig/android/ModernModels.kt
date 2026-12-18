@@ -69,8 +69,18 @@ internal data class RankUi(
     val title: String,
     val message: String = "",
     val rows: List<RankUiRow> = emptyList(),
-    val me: RankUiRow? = null,
+    val modelRank: RankUiRow? = null,
     val personalRanking: Boolean = false,
-)
+) {
+    val me = if (personalRanking) rows.firstOrNull { it.personal } else modelRank
+}
 
-internal data class RankUiRow(val rank: Int, val name: String, val rate: String, val detail: String = "", val personal: Boolean = false)
+internal data class RankUiRow(val rank: Int, val name: String, val rate: String, val detail: String = "", val personal: Boolean = false) {
+    val rankedName: String
+        get() = when (rank) {
+            1 -> "🥇 $name"
+            2 -> "🥈 $name"
+            3 -> "🥉 $name"
+            else -> "#$rank $name"
+        }
+}

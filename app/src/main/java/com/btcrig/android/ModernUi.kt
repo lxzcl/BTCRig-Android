@@ -1078,7 +1078,7 @@ private fun RankLine(row: RankUiRow, onClick: () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            if (row.personal) "#${row.rank} ${row.name}" else "${rankPrefix(row.rank)} ${row.name}",
+            row.rankedName,
             modifier = Modifier.weight(1f).padding(end = 10.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1093,13 +1093,6 @@ private fun RankLine(row: RankUiRow, onClick: () -> Unit = {}) {
             maxLines = 1,
         )
     }
-}
-
-private fun rankPrefix(rank: Int): String = when (rank) {
-    1 -> "🥇"
-    2 -> "🥈"
-    3 -> "🥉"
-    else -> "#$rank"
 }
 
 @Composable
@@ -1118,9 +1111,9 @@ private fun MyRankCard(row: RankUiRow, modifier: Modifier = Modifier, onClick: (
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.my_rank), color = RigBlue, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(if (row.personal) R.string.personal_rank else R.string.my_rank), color = RigBlue, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 Text(
-                    "${rankPrefix(row.rank)} ${row.name}",
+                    row.rankedName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.secondary,

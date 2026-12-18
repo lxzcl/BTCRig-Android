@@ -70,6 +70,7 @@ internal data class RankUi(
     val message: String = "",
     val rows: List<RankUiRow> = emptyList(),
     val me: RankUiRow? = null,
+    val personalRanking: Boolean = false,
 )
 
-internal data class RankUiRow(val rank: Int, val name: String, val rate: String, val detail: String = "")
+internal data class RankUiRow(val rank: Int, val name: String, val rate: String, val detail: String = "", val personal: Boolean = false)

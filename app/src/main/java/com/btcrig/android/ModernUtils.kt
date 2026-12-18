@@ -204,6 +204,20 @@ internal fun BtcrigConfig.Basic.copyBasic(
 
 internal fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
+internal fun rankScore(mode: String, cpu: Double, gpu: Double, mixed: Double): Pair<String, Double> {
+    val backend = when {
+        mode != "all" -> mode
+        cpu >= gpu && cpu >= mixed -> "cpu"
+        gpu >= mixed -> "gpu"
+        else -> "cpu_gpu"
+    }
+    return backend to when (backend) {
+        "cpu" -> cpu
+        "gpu" -> gpu
+        else -> mixed
+    }
+}
+
 internal fun formatHashrate(hps: Double): String = when {
     hps >= 1_000_000_000.0 -> String.format(Locale.US, "%.2f GH/s", hps / 1_000_000_000.0)
     hps >= 1_000_000.0 -> String.format(Locale.US, "%.2f MH/s", hps / 1_000_000.0)

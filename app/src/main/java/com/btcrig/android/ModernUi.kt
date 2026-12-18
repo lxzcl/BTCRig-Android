@@ -143,8 +143,12 @@ private fun PreviewScreen(page: Int) {
             rankMode = "all",
             leaderboard = RankUi(
                 "all",
-                rows = listOf(RankUiRow(1, "QTI SM8650 · Adreno(TM) 750", "141.30 MH/s")),
-                me = RankUiRow(12, "QTI SM8650 · Adreno(TM) 750", "141.30 MH/s"),
+                rows = listOf(
+                    RankUiRow(1, "QTI SM8650 · Adreno(TM) 750", "141.30 MH/s"),
+                    RankUiRow(2, "QTI SM8650 · Adreno(TM) 750", "139.00 MH/s", personal = true),
+                    RankUiRow(2, "QTI SM8550 · Adreno(TM) 740", "124.80 MH/s"),
+                ),
+                personalRanking = true,
             ),
             benchmarking = false,
             uploadingBenchmark = false,
@@ -948,7 +952,7 @@ private fun ColumnScope.RankPage(
     onRankMode: (String) -> Unit,
 ) {
     var selected by remember { mutableStateOf<RankUiRow?>(null) }
-    Text(stringResource(R.string.leaderboard), color = RigBlue, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    Text(stringResource(if (leaderboard.personalRanking) R.string.rank_official_board else R.string.leaderboard), color = RigBlue, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
             "all" to stringResource(R.string.rank_general),
@@ -977,7 +981,7 @@ private fun ColumnScope.RankPage(
     selected?.let { row ->
         AlertDialog(
             onDismissRequest = { selected = null },
-            title = { Text(row.name, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
+            title = { Text(if (row.personal) stringResource(R.string.rank_personal_name, row.name) else row.name, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
             text = {
                 Text(
                     row.detail,
@@ -1068,15 +1072,19 @@ private fun RankBox(
 @Composable
 private fun RankLine(row: RankUiRow, onClick: () -> Unit = {}) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth()
+            .background(if (row.personal) Color(0xFFDDE8F7) else Color.Transparent, RoundedCornerShape(6.dp))
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val label = if (row.personal) stringResource(R.string.rank_personal_name, row.name) else row.name
         Text(
-            "${rankPrefix(row.rank)} ${row.name}",
+            if (row.personal) "#${row.rank} $label" else "${rankPrefix(row.rank)} $label",
             modifier = Modifier.weight(1f).padding(end = 10.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.secondary,
+            color = if (row.personal) Accent else MaterialTheme.colorScheme.secondary,
+            fontWeight = if (row.personal) FontWeight.Bold else FontWeight.Normal,
             fontSize = 13.sp,
         )
         Text(

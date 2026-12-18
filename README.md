@@ -42,6 +42,8 @@ BTCRig Android runs on Android 5.0+ devices with arm64-v8a or armeabi-v7a and sh
 5. Open Info to view logs, run Benchmark, or upload a score.
 6. Open Rank to view hashrate rankings by device and backend.
 
+On supported servers, Rank compares official-build model medians with your latest accepted upload for the selected mode. The highlighted **You** row is private to this installation and does not renumber the model list. Ties appear after matching models. All uses the highest CPU, GPU or combined score. Older servers show your model rank only.
+
 ## Defaults
 
 - BTCRig pool: `stratum+tcp://public-pool.io:3333`

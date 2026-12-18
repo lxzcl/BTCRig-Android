@@ -136,8 +136,11 @@ class ModernActivity : ComponentActivity() {
                 refreshUpdate()
             }
 
-            LaunchedEffect(rankMode) {
-                refreshLeaderboard()
+            LaunchedEffect(page, rankMode) {
+                if (page == 3) {
+                    leaderboard = defaultLeaderboard()
+                    refreshLeaderboard()
+                }
             }
 
             LaunchedEffect(page) {
@@ -199,7 +202,6 @@ class ModernActivity : ComponentActivity() {
                     runOnUiThread {
                         benchmarking = false
                         benchmark = result
-                        refreshLeaderboard()
                     }
                 }.start()
             }
@@ -258,7 +260,7 @@ class ModernActivity : ComponentActivity() {
                             runOnUiThread {
                                 uploadingBenchmark = false
                                 benchmark = benchmarkTextWithUpload(loadBenchmarkText(), status)
-                                refreshLeaderboard()
+                                if (page == 3) refreshLeaderboard()
                             }
                         }.start()
                     },
@@ -767,7 +769,8 @@ class ModernActivity : ComponentActivity() {
 
     private fun leaderboardUi(mode: String): RankUi {
         val apiMode = rankModeApi(mode)
-        val connection = (URL("$RANK_API_BASE_URL/leaderboard?mode=$apiMode").openConnection() as HttpURLConnection).apply {
+        val connection = (URL("$RANK_API_BASE_URL/leaderboard?mode=$apiMode&view=personal").openConnection() as HttpURLConnection).apply {
+            useCaches = false
             connectTimeout = 7000
             readTimeout = 7000
             setRequestProperty("Accept", "application/json")
@@ -778,16 +781,14 @@ class ModernActivity : ComponentActivity() {
             if (connection.responseCode !in 200..299) throw IllegalStateException("HTTP ${connection.responseCode}")
             val body = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
             val rows = body.optJSONArray("rows") ?: JSONArray()
-            val me = body.optJSONObject("me")?.let { rankRow(it, apiMode, it.optInt("rank", 0)) }
-            if (rows.length() == 0) return RankUi(rankModeLabel(apiMode), getString(R.string.leaderboard_empty))
+            val personal = body.optBoolean("personal_ranking")
+            val entries = List(rows.length()) { i -> rankRow(rows.getJSONObject(i), apiMode, i + 1) }
             RankUi(
                 title = rankModeLabel(apiMode),
-                me = me,
-                rows = buildList {
-                    for (i in 0 until minOf(rows.length(), 50)) {
-                        add(rankRow(rows.getJSONObject(i), apiMode, i + 1))
-                    }
-                },
+                message = if (entries.isEmpty()) getString(R.string.leaderboard_empty) else "",
+                rows = entries,
+                me = if (personal) null else body.optJSONObject("me")?.let { rankRow(it, apiMode, 0) },
+                personalRanking = personal,
             )
         } finally {
             connection.disconnect()
@@ -795,51 +796,36 @@ class ModernActivity : ComponentActivity() {
     }
 
     private fun rankRow(row: JSONObject, apiMode: String, fallbackRank: Int): RankUiRow {
-        val recommended = row.optString("recommended", "")
-        val nameMode = if (apiMode == "all") rankModeApi(recommended.lowercase(Locale.US).replace("+", "_")) else apiMode
-        val name = leaderboardName(row, nameMode)
-        val rate = when (apiMode) {
-            "cpu" -> row.optDouble("cpu_hashrate")
-            "gpu" -> row.optDouble("gpu_hashrate")
-            "cpu_gpu" -> row.optDouble("cpu_gpu_hashrate")
-            else -> when (nameMode) {
-                "cpu" -> row.optDouble("cpu_hashrate")
-                "gpu" -> row.optDouble("gpu_hashrate")
-                "cpu_gpu" -> row.optDouble("cpu_gpu_hashrate")
-                else -> row.optDouble("max_hashrate")
-            }
-        }
-		val samples = row.optInt("samples", 0)
-		val official = row.optInt("official_samples", 0)
-		val badges = buildList {
-			if (official > 0 && official == samples) add(getString(R.string.rank_official))
-			if (samples < 3) add(getString(R.string.rank_provisional))
-		}
-		return RankUiRow(
-            row.optInt("rank", fallbackRank),
-			(listOf(name.ifBlank { getString(R.string.unknown_device) }) + badges).joinToString(" · "),
-            formatHashrate(rate),
-			rankDetail(row, name, rate, nameMode),
+        val (mode, rate) = rankScore(
+            apiMode,
+            row.optDouble("cpu_hashrate", 0.0),
+            row.optDouble("gpu_hashrate", 0.0),
+            row.optDouble("cpu_gpu_hashrate", 0.0),
+        )
+        val name = leaderboardName(row, mode).ifBlank { getString(R.string.unknown_device) }
+        return RankUiRow(
+            row.optInt("rank", fallbackRank), name, formatHashrate(rate),
+            rankDetail(row, name, rate, mode), row.optBoolean("personal"),
         )
     }
 
-	private fun rankDetail(row: JSONObject, name: String, rate: Double, mode: String): String {
+    private fun rankDetail(row: JSONObject, name: String, rate: Double, mode: String): String {
         fun line(label: Int, value: String): String =
             getString(R.string.rank_detail_line, getString(label), value.ifBlank { "--" })
         val samples = row.optInt("samples", 0)
         val signed = row.optInt("signed_samples", 0)
-		val official = row.optInt("official_samples", 0)
+        val official = row.optInt("official_samples", 0)
         val signHash = row.optString("app_signature_hash").take(16).ifBlank { "--" }
-		val proofs = row.optInt(when (mode) {
-			"gpu" -> "gpu_proofs"
-			"cpu_gpu" -> "cpu_gpu_proofs"
-			else -> "cpu_proofs"
-		})
-		val variation = row.optDouble(when (mode) {
-			"gpu" -> "gpu_variation_percent"
-			"cpu_gpu" -> "cpu_gpu_variation_percent"
-			else -> "cpu_variation_percent"
-		})
+        val proofs = row.optInt(when (mode) {
+            "gpu" -> "gpu_proofs"
+            "cpu_gpu" -> "cpu_gpu_proofs"
+            else -> "cpu_proofs"
+        })
+        val variation = row.optDouble(when (mode) {
+            "gpu" -> "gpu_variation_percent"
+            "cpu_gpu" -> "cpu_gpu_variation_percent"
+            else -> "cpu_variation_percent"
+        })
         return listOf(
             line(R.string.rank_detail_rank, "#${row.optInt("rank")}"),
             line(R.string.rank_detail_score, formatHashrate(rate)),
@@ -847,10 +833,10 @@ class ModernActivity : ComponentActivity() {
             line(R.string.rank_detail_samples, samples.toString()),
             line(R.string.rank_detail_signed_samples, "$signed/$samples"),
             line(R.string.rank_detail_official_samples, "$official/$samples"),
-			line(R.string.rank_detail_status, getString(if (samples < 3) R.string.rank_provisional else R.string.rank_stable)),
-			line(R.string.rank_detail_proofs, proofs.toString()),
-			line(R.string.rank_detail_duration, getString(R.string.seconds_value, row.optInt("duration_sec", 0))),
-			line(R.string.rank_detail_variation, String.format(Locale.US, "%.1f%%", variation)),
+            line(R.string.rank_detail_backend, rankModeLabel(mode)),
+            line(R.string.rank_detail_proofs, if (proofs > 0) proofs.toString() else getString(R.string.rank_no_proof)),
+            line(R.string.rank_detail_duration, getString(R.string.seconds_value, row.optInt("duration_sec", 0))),
+            line(R.string.rank_detail_variation, String.format(Locale.US, "%.1f%%", variation)),
             line(R.string.rank_detail_device, row.optString("device_name").ifBlank { name }),
             line(R.string.rank_detail_soc, row.optString("soc_name")),
             line(R.string.rank_detail_gpu, shortGpuName(row.optString("gpu_name"))),
